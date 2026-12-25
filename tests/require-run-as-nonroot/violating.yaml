@@ -1,0 +1,98 @@
+# Resources that require-run-as-nonroot must reject (expected result: fail).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-unset
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-pod-false
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+  securityContext:
+    runAsNonRoot: false
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-container-overrides-pod
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+    securityContext:
+      runAsNonRoot: false
+  securityContext:
+    runAsNonRoot: true
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-init-unset
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+    securityContext:
+      runAsNonRoot: true
+  initContainers:
+  - name: setup
+    image: registry.example.com/remmap/app:1.4.2
+  securityContext:
+    runAsNonRoot: false
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-runasuser-zero
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+    securityContext:
+      runAsUser: 0
+  securityContext:
+    runAsNonRoot: true
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-pod-runasuser-zero
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 0
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-deploy
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: bad-deploy
+  template:
+    metadata:
+      labels:
+        app: bad-deploy
+    spec:
+      containers:
+      - name: app
+        image: registry.example.com/remmap/app:1.4.2

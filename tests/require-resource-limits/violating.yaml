@@ -1,0 +1,72 @@
+# Resources that require-resource-limits must reject (expected result: fail).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-no-resources
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-only-requests
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+    resources:
+      requests:
+        cpu: 100m
+        memory: 64Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-memory-only
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+    resources:
+      limits:
+        memory: 256Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-init-no-limits
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+    resources:
+      limits:
+        cpu: 500m
+        memory: 256Mi
+  initContainers:
+  - name: setup
+    image: registry.example.com/remmap/app:1.4.2
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-deploy
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: bad-deploy
+  template:
+    metadata:
+      labels:
+        app: bad-deploy
+    spec:
+      containers:
+      - name: app
+        image: registry.example.com/remmap/app:1.4.2

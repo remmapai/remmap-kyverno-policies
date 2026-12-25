@@ -1,0 +1,41 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-docker-socket-mount
+  annotations:
+    policies.kyverno.io/title: Disallow Container Runtime Socket Mounts
+    policies.kyverno.io/category: Best Practices
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/subject: Pod, Volume
+    policies.kyverno.io/minversion: 1.6.0
+    policies.kyverno.io/description: Mounting a container runtime socket (Docker, containerd, CRI-O, or cri-dockerd) gives a Pod control over the node's container runtime, which is equivalent to root on the node. This policy rejects hostPath volumes that point at any of these sockets.
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+  - name: disallow-runtime-socket
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+    validate:
+      message: Mounting a container runtime socket is not allowed.
+      foreach:
+      - list: request.object.spec.volumes[] || '[]'
+        deny:
+          conditions:
+            any:
+            - key: '{{ element.hostPath.path || '''' }}'
+              operator: AnyIn
+              value:
+              - /var/run/docker.sock
+              - /run/docker.sock
+              - /var/run/containerd/containerd.sock
+              - /run/containerd/containerd.sock
+              - /var/run/crio/crio.sock
+              - /run/crio/crio.sock
+              - /var/run/cri-dockerd.sock
+              - /run/cri-dockerd.sock
+              - /var/run/dockershim.sock
+              - /run/dockershim.sock

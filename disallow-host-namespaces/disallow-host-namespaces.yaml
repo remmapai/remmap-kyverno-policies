@@ -1,0 +1,28 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-host-namespaces
+  annotations:
+    policies.kyverno.io/title: Disallow Host Namespaces
+    policies.kyverno.io/category: Pod Security Standards (Baseline)
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/subject: Pod
+    policies.kyverno.io/minversion: 1.6.0
+    policies.kyverno.io/description: Sharing the host process, IPC, or network namespace lets a Pod observe or interact with processes outside its sandbox. This policy rejects Pods that set hostPID, hostIPC, or hostNetwork to true.
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+  - name: host-namespaces
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+    validate:
+      message: Sharing host namespaces is not allowed. spec.hostPID, spec.hostIPC, and spec.hostNetwork must be unset or false.
+      pattern:
+        spec:
+          =(hostPID): 'false'
+          =(hostIPC): 'false'
+          =(hostNetwork): 'false'

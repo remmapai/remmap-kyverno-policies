@@ -1,0 +1,57 @@
+# Resources that disallow-privilege-escalation must reject (expected result: fail).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-unset
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-true
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+    securityContext:
+      allowPrivilegeEscalation: true
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-init-unset
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+    securityContext:
+      allowPrivilegeEscalation: false
+  initContainers:
+  - name: setup
+    image: registry.example.com/remmap/app:1.4.2
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-deploy
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: bad-deploy
+  template:
+    metadata:
+      labels:
+        app: bad-deploy
+    spec:
+      containers:
+      - name: app
+        image: registry.example.com/remmap/app:1.4.2
+        securityContext:
+          allowPrivilegeEscalation: true

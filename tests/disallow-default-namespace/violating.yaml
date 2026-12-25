@@ -1,0 +1,44 @@
+# Resources that disallow-default-namespace must reject (expected result: fail).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-default-pod
+  namespace: default
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-default-deploy
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: bad-default-deploy
+  template:
+    metadata:
+      labels:
+        app: bad-default-deploy
+    spec:
+      containers:
+      - name: app
+        image: registry.example.com/remmap/app:1.4.2
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bad-default-cronjob
+  namespace: default
+spec:
+  schedule: 0 3 * * *
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: app
+            image: registry.example.com/remmap/app:1.4.2
+          restartPolicy: OnFailure

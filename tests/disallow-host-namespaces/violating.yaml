@@ -1,0 +1,52 @@
+# Resources that disallow-host-namespaces must reject (expected result: fail).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-hostnetwork
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+  hostNetwork: true
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-hostpid
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+  hostPID: true
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-hostipc
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+  hostIPC: true
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-hostnetwork-deploy
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: bad-hostnetwork-deploy
+  template:
+    metadata:
+      labels:
+        app: bad-hostnetwork-deploy
+    spec:
+      hostNetwork: true
+      containers:
+      - name: app
+        image: registry.example.com/remmap/app:1.4.2

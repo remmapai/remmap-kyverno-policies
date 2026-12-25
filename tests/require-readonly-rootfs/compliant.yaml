@@ -1,0 +1,49 @@
+# Resources that require-readonly-rootfs must allow (expected result: pass).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-true
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+    securityContext:
+      readOnlyRootFilesystem: true
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-init-true
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+    securityContext:
+      readOnlyRootFilesystem: true
+  initContainers:
+  - name: setup
+    image: registry.example.com/remmap/app:1.4.2
+    securityContext:
+      readOnlyRootFilesystem: true
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: good-deploy
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: good-deploy
+  template:
+    metadata:
+      labels:
+        app: good-deploy
+    spec:
+      containers:
+      - name: app
+        image: registry.example.com/remmap/app:1.4.2
+        securityContext:
+          readOnlyRootFilesystem: true

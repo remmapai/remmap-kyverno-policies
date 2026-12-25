@@ -1,0 +1,67 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: drop-all-capabilities
+policies:
+- ../../../drop-all-capabilities/drop-all-capabilities.yaml
+resources:
+- resource.yaml
+results:
+- policy: drop-all-capabilities
+  rule: adding-capabilities-restricted
+  kind: Deployment
+  resources:
+  - bad-deploy
+  result: fail
+- policy: drop-all-capabilities
+  rule: adding-capabilities-restricted
+  kind: Pod
+  resources:
+  - bad-add-sys-admin
+  result: fail
+- policy: drop-all-capabilities
+  rule: adding-capabilities-restricted
+  kind: Deployment
+  resources:
+  - good-deploy
+  result: pass
+- policy: drop-all-capabilities
+  rule: adding-capabilities-restricted
+  kind: Pod
+  resources:
+  - bad-init-no-drop
+  - bad-no-drop
+  - bad-partial-drop
+  - good-drop-all
+  - good-drop-all-add-bind
+  - good-init-drop-all
+  result: pass
+- policy: drop-all-capabilities
+  rule: require-drop-all
+  kind: Deployment
+  resources:
+  - bad-deploy
+  result: fail
+- policy: drop-all-capabilities
+  rule: require-drop-all
+  kind: Pod
+  resources:
+  - bad-init-no-drop
+  - bad-no-drop
+  - bad-partial-drop
+  result: fail
+- policy: drop-all-capabilities
+  rule: require-drop-all
+  kind: Deployment
+  resources:
+  - good-deploy
+  result: pass
+- policy: drop-all-capabilities
+  rule: require-drop-all
+  kind: Pod
+  resources:
+  - bad-add-sys-admin
+  - good-drop-all
+  - good-drop-all-add-bind
+  - good-init-drop-all
+  result: pass

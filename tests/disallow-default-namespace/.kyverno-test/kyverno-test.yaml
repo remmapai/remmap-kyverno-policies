@@ -1,0 +1,45 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: disallow-default-namespace
+policies:
+- ../../../disallow-default-namespace/disallow-default-namespace.yaml
+resources:
+- resource.yaml
+results:
+- policy: disallow-default-namespace
+  rule: disallow-default-namespace
+  kind: CronJob
+  resources:
+  - bad-default-cronjob
+  result: fail
+- policy: disallow-default-namespace
+  rule: disallow-default-namespace
+  kind: Deployment
+  resources:
+  - bad-default-deploy
+  result: fail
+- policy: disallow-default-namespace
+  rule: disallow-default-namespace
+  kind: Pod
+  resources:
+  - bad-default-pod
+  result: fail
+- policy: disallow-default-namespace
+  rule: disallow-default-namespace
+  kind: CronJob
+  resources:
+  - good-apps-cronjob
+  result: pass
+- policy: disallow-default-namespace
+  rule: disallow-default-namespace
+  kind: Deployment
+  resources:
+  - good-apps-deploy
+  result: pass
+- policy: disallow-default-namespace
+  rule: disallow-default-namespace
+  kind: Pod
+  resources:
+  - good-apps-pod
+  result: pass

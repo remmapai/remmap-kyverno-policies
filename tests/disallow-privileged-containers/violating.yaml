@@ -1,0 +1,79 @@
+# Resources that disallow-privileged-containers must reject (expected result: fail).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-privileged
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+    securityContext:
+      privileged: true
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-privileged-second
+  namespace: apps
+spec:
+  containers:
+  - name: a
+    image: registry.example.com/remmap/app:1.4.2
+  - name: b
+    image: registry.example.com/remmap/app:1.4.2
+    securityContext:
+      privileged: true
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-privileged-init
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+  initContainers:
+  - name: setup
+    image: registry.example.com/remmap/app:1.4.2
+    securityContext:
+      privileged: true
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-privileged-deploy
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: bad-privileged-deploy
+  template:
+    metadata:
+      labels:
+        app: bad-privileged-deploy
+    spec:
+      containers:
+      - name: app
+        image: registry.example.com/remmap/app:1.4.2
+        securityContext:
+          privileged: true
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bad-privileged-cronjob
+  namespace: apps
+spec:
+  schedule: 0 3 * * *
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: app
+            image: registry.example.com/remmap/app:1.4.2
+            securityContext:
+              privileged: true
+          restartPolicy: OnFailure

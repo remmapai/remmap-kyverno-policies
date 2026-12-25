@@ -1,0 +1,34 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-latest-tag
+  annotations:
+    policies.kyverno.io/title: Disallow latest and Untagged Images
+    policies.kyverno.io/category: Best Practices
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/subject: Pod
+    policies.kyverno.io/minversion: 1.6.0
+    policies.kyverno.io/description: An image referenced by the mutable latest tag, or with no tag at all (which resolves to latest), can change between pulls and makes deployments irreproducible. This policy rejects such references on every container, init container, and ephemeral container. Images pinned by digest (name@sha256:...) are allowed, and registry ports such as localhost:5000/app are handled correctly.
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+  - name: disallow-latest-or-untagged
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+    validate:
+      message: Images must use an explicit tag other than latest, or be pinned by digest.
+      foreach:
+      - list: request.object.spec.[initContainers, containers, ephemeralContainers][]
+        deny:
+          conditions:
+            any:
+            - key: '{{ contains(element.image, ''@'') == `false` && ends_with(element.image, '':latest'') }}'
+              operator: Equals
+              value: true
+            - key: '{{ contains(element.image, ''@'') == `false` && contains(split(element.image, ''/'')[-1], '':'') == `false` }}'
+              operator: Equals
+              value: true

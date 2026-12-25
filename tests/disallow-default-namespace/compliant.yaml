@@ -1,0 +1,44 @@
+# Resources that disallow-default-namespace must allow (expected result: pass).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-apps-pod
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: good-apps-deploy
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: good-apps-deploy
+  template:
+    metadata:
+      labels:
+        app: good-apps-deploy
+    spec:
+      containers:
+      - name: app
+        image: registry.example.com/remmap/app:1.4.2
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: good-apps-cronjob
+  namespace: apps
+spec:
+  schedule: 0 3 * * *
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: app
+            image: registry.example.com/remmap/app:1.4.2
+          restartPolicy: OnFailure

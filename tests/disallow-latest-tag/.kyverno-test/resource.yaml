@@ -1,0 +1,131 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-latest
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: nginx:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-untagged
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: nginx
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-registry-port-untagged
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: localhost:5000/app
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-registry-port-latest
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: localhost:5000/app:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-init-latest
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+  initContainers:
+  - name: setup
+    image: busybox:latest
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-deploy
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: bad-deploy
+  template:
+    metadata:
+      labels:
+        app: bad-deploy
+    spec:
+      containers:
+      - name: app
+        image: nginx:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-version-tag
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: nginx:1.27.3
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-digest
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: nginx@sha256:0b1e2f3a4b5c6d7e8f90112233445566778899aabbccddeeff00112233445566
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-registry-port-tag
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: localhost:5000/app:1.2
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-init-tagged
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+  initContainers:
+  - name: setup
+    image: busybox:1.36.1
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: good-deploy
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: good-deploy
+  template:
+    metadata:
+      labels:
+        app: good-deploy
+    spec:
+      containers:
+      - name: app
+        image: registry.example.com/remmap/app:1.4.2

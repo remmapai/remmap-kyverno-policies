@@ -1,0 +1,36 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: disallow-privilege-escalation
+policies:
+- ../../../disallow-privilege-escalation/disallow-privilege-escalation.yaml
+resources:
+- resource.yaml
+results:
+- policy: disallow-privilege-escalation
+  rule: privilege-escalation
+  kind: Deployment
+  resources:
+  - bad-deploy
+  result: fail
+- policy: disallow-privilege-escalation
+  rule: privilege-escalation
+  kind: Pod
+  resources:
+  - bad-init-unset
+  - bad-true
+  - bad-unset
+  result: fail
+- policy: disallow-privilege-escalation
+  rule: privilege-escalation
+  kind: Deployment
+  resources:
+  - good-deploy
+  result: pass
+- policy: disallow-privilege-escalation
+  rule: privilege-escalation
+  kind: Pod
+  resources:
+  - good-false
+  - good-init-false
+  result: pass

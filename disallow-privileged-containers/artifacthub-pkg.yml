@@ -1,0 +1,43 @@
+version: 0.1.0
+name: disallow-privileged-containers
+displayName: Disallow Privileged Containers
+createdAt: '2026-12-25T23:30:00Z'
+description: Privileged containers disable most container isolation and effectively grant host-level access.
+license: MIT
+homeURL: https://remmap.com
+category: security
+keywords:
+- kyverno
+- kubernetes
+- kubernetes-security
+- pod-security
+- policy-as-code
+- security
+links:
+- name: Source
+  url: https://github.com/remmapai/remmap-kyverno-policies/tree/main/disallow-privileged-containers
+- name: Tests
+  url: https://github.com/remmapai/remmap-kyverno-policies/tree/main/tests/disallow-privileged-containers
+- name: RemMap tools
+  url: https://remmap.com/tools
+maintainers:
+- name: RemMap
+  email: contact@remmap.com
+provider:
+  name: RemMap
+install: '```shell
+
+  kubectl apply -f https://raw.githubusercontent.com/remmapai/remmap-kyverno-policies/v0.1.0/disallow-privileged-containers/disallow-privileged-containers.yaml
+
+  ```
+
+
+  The policy ships in Audit mode. To enforce it, set spec.validationFailureAction to Enforce.'
+changes:
+- kind: added
+  description: Initial release of the Disallow Privileged Containers policy.
+annotations:
+  kyverno/category: Pod Security Standards (Baseline)
+  kyverno/kubernetesVersion: 1.25-1.33
+  kyverno/subject: Pod
+  kyverno/version: 1.6.0

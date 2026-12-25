@@ -1,0 +1,53 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: restrict-seccomp-profile
+  annotations:
+    policies.kyverno.io/title: Restrict Seccomp Profiles
+    policies.kyverno.io/category: Pod Security Standards (Restricted)
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/subject: Pod
+    policies.kyverno.io/minversion: 1.6.0
+    policies.kyverno.io/description: Seccomp limits the system calls a container can make. The Pod Security Standards (Restricted) profile requires the RuntimeDefault or Localhost seccomp profile. This policy requires seccompProfile.type to be RuntimeDefault or Localhost at the Pod level or on every container, and rejects any container that sets Unconfined.
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+  - name: seccomp-restricted
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+    validate:
+      message: A seccomp profile is required. Set securityContext.seccompProfile.type to RuntimeDefault or Localhost at the Pod level or on every container, init container, and ephemeral container.
+      anyPattern:
+      - spec:
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault | Localhost
+          =(ephemeralContainers):
+          - =(securityContext):
+              =(seccompProfile):
+                =(type): RuntimeDefault | Localhost
+          =(initContainers):
+          - =(securityContext):
+              =(seccompProfile):
+                =(type): RuntimeDefault | Localhost
+          containers:
+          - =(securityContext):
+              =(seccompProfile):
+                =(type): RuntimeDefault | Localhost
+      - spec:
+          =(ephemeralContainers):
+          - securityContext:
+              seccompProfile:
+                type: RuntimeDefault | Localhost
+          =(initContainers):
+          - securityContext:
+              seccompProfile:
+                type: RuntimeDefault | Localhost
+          containers:
+          - securityContext:
+              seccompProfile:
+                type: RuntimeDefault | Localhost

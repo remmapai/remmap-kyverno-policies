@@ -1,0 +1,37 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: disallow-docker-socket-mount
+policies:
+- ../../../disallow-docker-socket-mount/disallow-docker-socket-mount.yaml
+resources:
+- resource.yaml
+results:
+- policy: disallow-docker-socket-mount
+  rule: disallow-runtime-socket
+  kind: Deployment
+  resources:
+  - bad-socket-deploy
+  result: fail
+- policy: disallow-docker-socket-mount
+  rule: disallow-runtime-socket
+  kind: Pod
+  resources:
+  - bad-containerd-sock
+  - bad-crio-sock
+  - bad-docker-sock
+  result: fail
+- policy: disallow-docker-socket-mount
+  rule: disallow-runtime-socket
+  kind: Deployment
+  resources:
+  - good-deploy
+  result: pass
+- policy: disallow-docker-socket-mount
+  rule: disallow-runtime-socket
+  kind: Pod
+  resources:
+  - good-emptydir
+  - good-no-volumes
+  - good-other-hostpath
+  result: pass

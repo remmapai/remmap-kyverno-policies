@@ -1,0 +1,53 @@
+# Resources that disallow-host-path must reject (expected result: fail).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-hostpath
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+  volumes:
+  - name: host
+    hostPath:
+      path: /etc
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-hostpath-mixed
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+  volumes:
+  - name: cfg
+    configMap:
+      name: app-config
+  - name: logs
+    hostPath:
+      path: /var/log
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-hostpath-deploy
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: bad-hostpath-deploy
+  template:
+    metadata:
+      labels:
+        app: bad-hostpath-deploy
+    spec:
+      containers:
+      - name: app
+        image: registry.example.com/remmap/app:1.4.2
+      volumes:
+      - name: host
+        hostPath:
+          path: /

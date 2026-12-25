@@ -1,0 +1,37 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: require-resource-limits
+policies:
+- ../../../require-resource-limits/require-resource-limits.yaml
+resources:
+- resource.yaml
+results:
+- policy: require-resource-limits
+  rule: require-cpu-memory-limits
+  kind: Deployment
+  resources:
+  - bad-deploy
+  result: fail
+- policy: require-resource-limits
+  rule: require-cpu-memory-limits
+  kind: Pod
+  resources:
+  - bad-init-no-limits
+  - bad-memory-only
+  - bad-no-resources
+  - bad-only-requests
+  result: fail
+- policy: require-resource-limits
+  rule: require-cpu-memory-limits
+  kind: Deployment
+  resources:
+  - good-deploy
+  result: pass
+- policy: require-resource-limits
+  rule: require-cpu-memory-limits
+  kind: Pod
+  resources:
+  - good-init-limits
+  - good-limits
+  result: pass

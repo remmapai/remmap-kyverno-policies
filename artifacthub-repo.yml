@@ -1,0 +1,7 @@
+# Artifact Hub repository metadata for the RemMap Kyverno policy pack.
+# After registering this repository on Artifact Hub, copy the repository ID shown
+# on the repository card in the Artifact Hub control panel into repositoryID to
+# enable the Verified Publisher badge.
+owners:
+  - name: RemMap
+    email: contact@remmap.com

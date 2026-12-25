@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  KYVERNO_CLI_VERSION: v1.19.2
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: pip install pyyaml
+
+      - name: Structural and metadata validation
+        run: python3 scripts/validate.py
+
+      - name: Install Kyverno CLI
+        run: |
+          curl -sSfL -o kyverno-cli.tar.gz "https://github.com/kyverno/kyverno/releases/download/$KYVERNO_CLI_VERSION/kyverno-cli_${KYVERNO_CLI_VERSION}_linux_x86_64.tar.gz"
+          tar -xzf kyverno-cli.tar.gz kyverno
+          sudo mv kyverno /usr/local/bin/kyverno
+          kyverno version
+
+      - name: Run kyverno test
+        run: kyverno test tests --require-tests

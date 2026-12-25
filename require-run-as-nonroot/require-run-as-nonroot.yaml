@@ -1,0 +1,64 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-run-as-nonroot
+  annotations:
+    policies.kyverno.io/title: Require runAsNonRoot
+    policies.kyverno.io/category: Pod Security Standards (Restricted)
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/subject: Pod
+    policies.kyverno.io/minversion: 1.6.0
+    policies.kyverno.io/description: Containers that run as UID 0 can more easily lead to node compromise if isolation fails. This policy requires runAsNonRoot to be true at the Pod level or on every container, and rejects any Pod or container that explicitly sets runAsUser to 0.
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+  - name: run-as-non-root
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+    validate:
+      message: Running as root is not allowed. Set spec.securityContext.runAsNonRoot to true, or set securityContext.runAsNonRoot to true on every container, init container, and ephemeral container.
+      anyPattern:
+      - spec:
+          securityContext:
+            runAsNonRoot: 'true'
+          =(ephemeralContainers):
+          - =(securityContext):
+              =(runAsNonRoot): 'true'
+          =(initContainers):
+          - =(securityContext):
+              =(runAsNonRoot): 'true'
+          containers:
+          - =(securityContext):
+              =(runAsNonRoot): 'true'
+      - spec:
+          =(ephemeralContainers):
+          - securityContext:
+              runAsNonRoot: 'true'
+          =(initContainers):
+          - securityContext:
+              runAsNonRoot: 'true'
+          containers:
+          - securityContext:
+              runAsNonRoot: 'true'
+  - name: run-as-non-root-user
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+    validate:
+      message: Running as UID 0 is not allowed. securityContext.runAsUser must not be 0 at the Pod or container level.
+      deny:
+        conditions:
+          any:
+          - key: '{{ request.object.spec.securityContext.runAsUser || ''1'' }}'
+            operator: Equals
+            value: 0
+          - key: '{{ request.object.spec.[containers, initContainers, ephemeralContainers][].securityContext.runAsUser[] || ''[]'' }}'
+            operator: AnyIn
+            value:
+            - 0

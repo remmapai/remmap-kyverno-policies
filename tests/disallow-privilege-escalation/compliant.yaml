@@ -1,0 +1,49 @@
+# Resources that disallow-privilege-escalation must allow (expected result: pass).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-false
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+    securityContext:
+      allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-init-false
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+    securityContext:
+      allowPrivilegeEscalation: false
+  initContainers:
+  - name: setup
+    image: registry.example.com/remmap/app:1.4.2
+    securityContext:
+      allowPrivilegeEscalation: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: good-deploy
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: good-deploy
+  template:
+    metadata:
+      labels:
+        app: good-deploy
+    spec:
+      containers:
+      - name: app
+        image: registry.example.com/remmap/app:1.4.2
+        securityContext:
+          allowPrivilegeEscalation: false

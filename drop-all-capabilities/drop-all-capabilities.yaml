@@ -1,0 +1,56 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: drop-all-capabilities
+  annotations:
+    policies.kyverno.io/title: Drop All Capabilities
+    policies.kyverno.io/category: Pod Security Standards (Restricted)
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/subject: Pod
+    policies.kyverno.io/minversion: 1.6.0
+    policies.kyverno.io/description: Linux capabilities grant subsets of root power. The Pod Security Standards (Restricted) profile requires containers to drop ALL capabilities and permits adding back only NET_BIND_SERVICE. This policy enforces both requirements on every container, init container, and ephemeral container.
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+  - name: require-drop-all
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+    validate:
+      message: Containers must drop ALL capabilities. Add ALL to securityContext.capabilities.drop.
+      foreach:
+      - list: request.object.spec.[initContainers, containers, ephemeralContainers][]
+        deny:
+          conditions:
+            all:
+            - key: ALL
+              operator: AnyNotIn
+              value: '{{ element.securityContext.capabilities.drop[] || ''[]'' }}'
+  - name: adding-capabilities-restricted
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+    validate:
+      message: Only the NET_BIND_SERVICE capability may be added. Remove other entries from securityContext.capabilities.add.
+      pattern:
+        spec:
+          =(initContainers):
+          - =(securityContext):
+              =(capabilities):
+                =(add):
+                - NET_BIND_SERVICE | ""
+          =(ephemeralContainers):
+          - =(securityContext):
+              =(capabilities):
+                =(add):
+                - NET_BIND_SERVICE | ""
+          containers:
+          - =(securityContext):
+              =(capabilities):
+                =(add):
+                - NET_BIND_SERVICE | ""

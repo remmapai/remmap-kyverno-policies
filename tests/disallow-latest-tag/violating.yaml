@@ -1,0 +1,71 @@
+# Resources that disallow-latest-tag must reject (expected result: fail).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-latest
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: nginx:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-untagged
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: nginx
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-registry-port-untagged
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: localhost:5000/app
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-registry-port-latest
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: localhost:5000/app:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-init-latest
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+  initContainers:
+  - name: setup
+    image: busybox:latest
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-deploy
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: bad-deploy
+  template:
+    metadata:
+      labels:
+        app: bad-deploy
+    spec:
+      containers:
+      - name: app
+        image: nginx:latest

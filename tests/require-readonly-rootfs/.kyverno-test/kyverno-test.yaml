@@ -1,0 +1,36 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: require-readonly-rootfs
+policies:
+- ../../../require-readonly-rootfs/require-readonly-rootfs.yaml
+resources:
+- resource.yaml
+results:
+- policy: require-readonly-rootfs
+  rule: read-only-root-filesystem
+  kind: Deployment
+  resources:
+  - bad-deploy
+  result: fail
+- policy: require-readonly-rootfs
+  rule: read-only-root-filesystem
+  kind: Pod
+  resources:
+  - bad-false
+  - bad-init-writable
+  - bad-unset
+  result: fail
+- policy: require-readonly-rootfs
+  rule: read-only-root-filesystem
+  kind: Deployment
+  resources:
+  - good-deploy
+  result: pass
+- policy: require-readonly-rootfs
+  rule: read-only-root-filesystem
+  kind: Pod
+  resources:
+  - good-init-true
+  - good-true
+  result: pass
