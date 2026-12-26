@@ -19,7 +19,7 @@ Without resource limits a single container can exhaust node memory or CPU and de
 ## Install
 
 ```shell
-kubectl apply -f https://raw.githubusercontent.com/remmapai/remmap-kyverno-policies/v0.1.0/require-resource-limits/require-resource-limits.yaml
+kubectl apply -f https://raw.githubusercontent.com/remmapai/remmap-kyverno-policies/v0.2.0/require-resource-limits/require-resource-limits.yaml
 ```
 
 The policy is installed in Audit mode, so violations are reported in PolicyReports without blocking admission. To block violating workloads, change `spec.validationFailureAction` to `Enforce` before applying, or patch it afterwards:

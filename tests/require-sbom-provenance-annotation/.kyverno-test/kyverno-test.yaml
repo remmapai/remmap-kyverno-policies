@@ -1,0 +1,56 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: require-sbom-provenance-annotation
+policies:
+- ../../../require-sbom-provenance-annotation/require-sbom-provenance-annotation.yaml
+resources:
+- resource.yaml
+results:
+- policy: require-sbom-provenance-annotation
+  rule: autogen-cronjob-require-sbom-provenance
+  kind: CronJob
+  resources:
+  - bad-cronjob-prod
+  result: fail
+- policy: require-sbom-provenance-annotation
+  rule: autogen-require-sbom-provenance
+  kind: Deployment
+  resources:
+  - bad-deploy-prod
+  result: fail
+- policy: require-sbom-provenance-annotation
+  rule: require-sbom-provenance
+  kind: Pod
+  resources:
+  - bad-prod-env-label-no-provenance
+  - bad-prod-no-provenance
+  result: fail
+- policy: require-sbom-provenance-annotation
+  rule: autogen-require-sbom-provenance
+  kind: StatefulSet
+  resources:
+  - bad-sts-prod
+  result: fail
+- policy: require-sbom-provenance-annotation
+  rule: autogen-cronjob-require-sbom-provenance
+  kind: CronJob
+  resources:
+  - good-cronjob-prod-source
+  result: pass
+- policy: require-sbom-provenance-annotation
+  rule: autogen-require-sbom-provenance
+  kind: Deployment
+  resources:
+  - good-deploy-prod-sbom
+  result: pass
+- policy: require-sbom-provenance-annotation
+  rule: require-sbom-provenance
+  kind: Pod
+  resources:
+  - good-nonprod-no-provenance
+  - good-prod-both
+  - good-prod-sbom
+  - good-prod-source
+  - good-unlabeled
+  result: pass

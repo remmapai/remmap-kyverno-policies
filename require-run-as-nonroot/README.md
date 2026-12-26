@@ -19,7 +19,7 @@ Containers that run as UID 0 can more easily lead to node compromise if isolatio
 ## Install
 
 ```shell
-kubectl apply -f https://raw.githubusercontent.com/remmapai/remmap-kyverno-policies/v0.1.0/require-run-as-nonroot/require-run-as-nonroot.yaml
+kubectl apply -f https://raw.githubusercontent.com/remmapai/remmap-kyverno-policies/v0.2.0/require-run-as-nonroot/require-run-as-nonroot.yaml
 ```
 
 The policy is installed in Audit mode, so violations are reported in PolicyReports without blocking admission. To block violating workloads, change `spec.validationFailureAction` to `Enforce` before applying, or patch it afterwards:

@@ -9,8 +9,13 @@ EXPECTED = ["disallow-privileged-containers","disallow-host-namespaces","disallo
 EXPECTED = [e for i, e in enumerate(EXPECTED) if e not in EXPECTED[:i]]
 EXPECTED = ["disallow-privileged-containers","disallow-host-namespaces","disallow-host-path","require-run-as-nonroot",
  "disallow-privilege-escalation","drop-all-capabilities","require-readonly-rootfs","disallow-latest-tag",
- "require-resource-limits","restrict-seccomp-profile","disallow-default-namespace","disallow-docker-socket-mount"]
-VERSION = "0.1.0"
+ "require-resource-limits","restrict-seccomp-profile","disallow-default-namespace","disallow-docker-socket-mount",
+ "require-image-digest","disallow-hardcoded-ai-cloud-secrets","disallow-automount-service-account-token",
+ "restrict-cluster-admin-binding","restrict-wildcard-rbac","require-ai-agent-imds-isolation",
+ "require-sbom-provenance-annotation"]
+RBAC = {"restrict-cluster-admin-binding", "restrict-wildcard-rbac"}
+RBAC_KINDS = {"ClusterRoleBinding", "RoleBinding", "ClusterRole", "Role"}
+VERSION = "0.2.0"
 RFC3339 = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -71,7 +76,10 @@ for name in EXPECTED:
             err(f"{name}: rule name missing or duplicated: {rn}")
         rnames.add(rn)
         kinds = [k for m in ((r.get("match") or {}).get("any") or []) for k in ((m.get("resources") or {}).get("kinds") or [])]
-        if "Pod" not in kinds:
+        if name in RBAC:
+            if not kinds or not set(kinds) <= RBAC_KINDS:
+                err(f"{name}/{rn}: RBAC rule must match only ClusterRoleBinding, RoleBinding, ClusterRole, or Role")
+        elif "Pod" not in kinds:
             err(f"{name}/{rn}: rule must match Pods")
         v = r.get("validate") or {}
         if not v.get("message"):

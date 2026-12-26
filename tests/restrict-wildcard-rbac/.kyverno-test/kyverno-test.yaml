@@ -1,0 +1,44 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-wildcard-rbac
+policies:
+- ../../../restrict-wildcard-rbac/restrict-wildcard-rbac.yaml
+resources:
+- resource.yaml
+results:
+- policy: restrict-wildcard-rbac
+  rule: restrict-wildcard-rbac
+  kind: ClusterRole
+  resources:
+  - bad-full-wildcard
+  - bad-get-all-resources
+  - bad-list-all-second-rule
+  - bad-read-all-resources
+  - bad-wildcard-verbs-secrets
+  result: fail
+- policy: restrict-wildcard-rbac
+  rule: restrict-wildcard-rbac
+  kind: Role
+  resources:
+  - bad-role-full-wildcard
+  - bad-role-watch-all
+  result: fail
+- policy: restrict-wildcard-rbac
+  rule: restrict-wildcard-rbac
+  kind: ClusterRole
+  resources:
+  - good-aggregated
+  - good-pod-reader
+  - good-secret-reader-named
+  - good-wildcard-verbs-pods
+  - good-write-all-resources
+  - system:aggregate-reader
+  result: pass
+- policy: restrict-wildcard-rbac
+  rule: restrict-wildcard-rbac
+  kind: Role
+  resources:
+  - good-kube-system-role
+  - good-role-configmap
+  result: pass

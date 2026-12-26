@@ -1,6 +1,6 @@
 ---
 name: remmap-kyverno-policies
-description: Review, test, and roll out the RemMap Kyverno Kubernetes security policy pack (12 ClusterPolicy resources aligned with Pod Security Standards and CIS Kubernetes Benchmark guidance) in Audit mode first, then enforce.
+description: Review, test, and roll out the RemMap Kyverno Kubernetes security policy pack (19 ClusterPolicy resources aligned with Pod Security Standards and CIS Kubernetes Benchmark guidance, plus supply-chain, RBAC, and AI agent workload policies) in Audit mode first, then enforce.
 license: MIT
 ---
 
@@ -25,7 +25,7 @@ Use this skill when an agent needs to assess or harden Kubernetes workload admis
    Continue only if both commands pass.
 3. **Install in Audit mode.** Apply the policies unchanged. They default to \`validationFailureAction: Audit\`.
    \`\`\`shell
-   for d in disallow-privileged-containers disallow-host-namespaces disallow-host-path require-run-as-nonroot disallow-privilege-escalation drop-all-capabilities require-readonly-rootfs disallow-latest-tag require-resource-limits restrict-seccomp-profile disallow-default-namespace disallow-docker-socket-mount; do
+   for d in disallow-privileged-containers disallow-host-namespaces disallow-host-path require-run-as-nonroot disallow-privilege-escalation drop-all-capabilities require-readonly-rootfs disallow-latest-tag require-resource-limits restrict-seccomp-profile disallow-default-namespace disallow-docker-socket-mount require-image-digest disallow-hardcoded-ai-cloud-secrets disallow-automount-service-account-token restrict-cluster-admin-binding restrict-wildcard-rbac require-ai-agent-imds-isolation require-sbom-provenance-annotation; do
      kubectl apply -f "$d/$d.yaml"
    done
    \`\`\`

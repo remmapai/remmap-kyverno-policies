@@ -1,0 +1,62 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: disallow-automount-service-account-token
+policies:
+- ../../../disallow-automount-service-account-token/disallow-automount-service-account-token.yaml
+resources:
+- resource.yaml
+results:
+- policy: disallow-automount-service-account-token
+  rule: autogen-cronjob-automount-service-account-token
+  kind: CronJob
+  resources:
+  - bad-cronjob-unset
+  result: fail
+- policy: disallow-automount-service-account-token
+  rule: autogen-automount-service-account-token
+  kind: Deployment
+  resources:
+  - bad-deploy-unset
+  result: fail
+- policy: disallow-automount-service-account-token
+  rule: automount-service-account-token
+  kind: Pod
+  resources:
+  - bad-explicit-true
+  - bad-opt-in-false-label
+  - bad-unset
+  result: fail
+- policy: disallow-automount-service-account-token
+  rule: autogen-automount-service-account-token
+  kind: StatefulSet
+  resources:
+  - bad-sts-true
+  result: fail
+- policy: disallow-automount-service-account-token
+  rule: autogen-cronjob-automount-service-account-token
+  kind: CronJob
+  resources:
+  - good-cronjob-false
+  result: pass
+- policy: disallow-automount-service-account-token
+  rule: autogen-automount-service-account-token
+  kind: DaemonSet
+  resources:
+  - good-ds-false
+  result: pass
+- policy: disallow-automount-service-account-token
+  rule: autogen-automount-service-account-token
+  kind: Deployment
+  resources:
+  - good-deploy-false
+  - good-deploy-opt-in
+  result: pass
+- policy: disallow-automount-service-account-token
+  rule: automount-service-account-token
+  kind: Pod
+  resources:
+  - good-false
+  - good-opt-in-true
+  - good-opt-in-unset
+  result: pass

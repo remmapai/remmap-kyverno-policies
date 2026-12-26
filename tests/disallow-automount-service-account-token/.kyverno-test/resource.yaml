@@ -1,0 +1,213 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-unset
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-explicit-true
+  namespace: apps
+spec:
+  automountServiceAccountToken: true
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-opt-in-false-label
+  namespace: apps
+  labels:
+    remmap.com/kube-api-access: "false"
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-deploy-unset
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: bad-deploy-unset
+  template:
+    metadata:
+      labels:
+        app: bad-deploy-unset
+    spec:
+      containers:
+      - name: app
+        image: registry.example.com/remmap/app:1.4.2
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: bad-sts-true
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: bad-sts-true
+  template:
+    metadata:
+      labels:
+        app: bad-sts-true
+    spec:
+      automountServiceAccountToken: true
+      containers:
+      - name: app
+        image: registry.example.com/remmap/app:1.4.2
+
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bad-cronjob-unset
+  namespace: apps
+spec:
+  schedule: 0 3 * * *
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: bad-cronjob-unset
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: app
+            image: registry.example.com/remmap/app:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-false
+  namespace: apps
+spec:
+  automountServiceAccountToken: false
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-opt-in-unset
+  namespace: apps
+  labels:
+    remmap.com/kube-api-access: "true"
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-opt-in-true
+  namespace: apps
+  labels:
+    remmap.com/kube-api-access: "true"
+spec:
+  automountServiceAccountToken: true
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: good-deploy-false
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: good-deploy-false
+  template:
+    metadata:
+      labels:
+        app: good-deploy-false
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: app
+        image: registry.example.com/remmap/app:1.4.2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: good-deploy-opt-in
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: good-deploy-opt-in
+  template:
+    metadata:
+      labels:
+        app: good-deploy-opt-in
+        remmap.com/kube-api-access: "true"
+    spec:
+      containers:
+      - name: app
+        image: registry.example.com/remmap/app:1.4.2
+
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: good-ds-false
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: good-ds-false
+  template:
+    metadata:
+      labels:
+        app: good-ds-false
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: app
+        image: registry.example.com/remmap/app:1.4.2
+
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: good-cronjob-false
+  namespace: apps
+spec:
+  schedule: 0 3 * * *
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: good-cronjob-false
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          containers:
+          - name: app
+            image: registry.example.com/remmap/app:1.4.2

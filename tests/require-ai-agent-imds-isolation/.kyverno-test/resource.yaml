@@ -1,0 +1,269 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-agent-no-isolation
+  namespace: apps
+  labels:
+    app.kubernetes.io/component: "ai-agent"
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-ai-workload-no-isolation
+  namespace: apps
+  labels:
+    remmap.com/ai-workload: "true"
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-agent-host-network
+  namespace: apps
+  labels:
+    app.kubernetes.io/component: "ai-agent"
+  annotations:
+    remmap.com/imds-blocked: "true"
+spec:
+  hostNetwork: true
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-agent-imds-false
+  namespace: apps
+  labels:
+    app.kubernetes.io/component: "ai-agent"
+  annotations:
+    remmap.com/imds-blocked: "false"
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-agent-host-network-label-isolated
+  namespace: apps
+  labels:
+    remmap.com/ai-workload: "true"
+spec:
+  hostNetwork: true
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-deploy-agent
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: bad-deploy-agent
+  template:
+    metadata:
+      labels:
+        app: bad-deploy-agent
+        app.kubernetes.io/component: "ai-agent"
+    spec:
+      containers:
+      - name: agent
+        image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bad-cronjob-agent
+  namespace: apps
+spec:
+  schedule: 0 3 * * *
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: bad-cronjob-agent
+            remmap.com/ai-workload: "true"
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: agent
+            image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-deploy-agent-host-network
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: bad-deploy-agent-host-network
+  template:
+    metadata:
+      labels:
+        app: bad-deploy-agent-host-network
+        app.kubernetes.io/component: "ai-agent"
+      annotations:
+        remmap.com/imds-blocked: "true"
+    spec:
+      hostNetwork: true
+      containers:
+      - name: agent
+        image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-agent-annotation
+  namespace: apps
+  labels:
+    app.kubernetes.io/component: "ai-agent"
+  annotations:
+    remmap.com/imds-blocked: "true"
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-agent-egress-label
+  namespace: apps
+  labels:
+    remmap.com/ai-workload: "true"
+    remmap.com/egress-isolated: "true"
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-agent-host-network-false
+  namespace: apps
+  labels:
+    app.kubernetes.io/component: "ai-agent"
+  annotations:
+    remmap.com/imds-blocked: "true"
+spec:
+  hostNetwork: false
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-not-agent
+  namespace: apps
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-not-agent-host-network
+  namespace: apps
+  labels:
+    app.kubernetes.io/component: "database"
+spec:
+  hostNetwork: true
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: good-deploy-agent
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: good-deploy-agent
+  template:
+    metadata:
+      labels:
+        app: good-deploy-agent
+        app.kubernetes.io/component: "ai-agent"
+      annotations:
+        remmap.com/imds-blocked: "true"
+    spec:
+      containers:
+      - name: agent
+        image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: good-sts-agent
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: good-sts-agent
+  template:
+    metadata:
+      labels:
+        app: good-sts-agent
+        remmap.com/ai-workload: "true"
+        remmap.com/egress-isolated: "true"
+    spec:
+      containers:
+      - name: agent
+        image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: good-cronjob-agent
+  namespace: apps
+spec:
+  schedule: 0 3 * * *
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: good-cronjob-agent
+            app.kubernetes.io/component: "ai-agent"
+          annotations:
+            remmap.com/imds-blocked: "true"
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: agent
+            image: registry.example.com/remmap/agent:1.4.2

@@ -1,0 +1,35 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-sbom-provenance-annotation
+  annotations:
+    policies.kyverno.io/title: Require SBOM Provenance Annotation
+    policies.kyverno.io/category: Supply Chain Security
+    policies.kyverno.io/severity: low
+    policies.kyverno.io/subject: Pod
+    policies.kyverno.io/minversion: 1.6.0
+    policies.kyverno.io/description: "Incident response and vulnerability triage depend on knowing where an image came from and what it contains. This policy requires production workloads to carry a provenance annotation, either remmap.com/sbom-ref pointing to the SBOM for the deployed images or org.opencontainers.image.source pointing to the source repository. A workload is treated as production when it is labeled remmap.com/environment=production or environment=production. Workloads without a production label are not checked. The policy ships in Audit mode so teams can add annotations before enforcing it."
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+  - name: require-sbom-provenance
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+    validate:
+      message: Production workloads must carry a provenance annotation. Set remmap.com/sbom-ref to the SBOM reference or org.opencontainers.image.source to the source repository.
+      deny:
+        conditions:
+          all:
+          - key: '{{ (to_string(request.object.metadata.labels."remmap.com/environment" || '''') == ''production'') || (to_string(request.object.metadata.labels."environment" || '''') == ''production'') }}'
+            operator: Equals
+            value: true
+          - key: '{{ to_string(request.object.metadata.annotations."remmap.com/sbom-ref" || '''') }}'
+            operator: Equals
+            value: ""
+          - key: '{{ to_string(request.object.metadata.annotations."org.opencontainers.image.source" || '''') }}'
+            operator: Equals
+            value: ""

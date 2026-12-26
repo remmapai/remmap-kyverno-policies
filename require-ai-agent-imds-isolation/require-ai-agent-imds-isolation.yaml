@@ -1,0 +1,52 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-ai-agent-imds-isolation
+  annotations:
+    policies.kyverno.io/title: Require IMDS Isolation for AI Agent Workloads
+    policies.kyverno.io/category: AI Workload Security
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/subject: Pod
+    policies.kyverno.io/minversion: 1.6.0
+    policies.kyverno.io/description: "AI agent workloads run model-directed code and tool calls, so a prompt injection can turn into requests from inside the Pod. On cloud nodes, a Pod can normally reach the instance metadata service at 169.254.169.254 and obtain node credentials. This policy applies to Pods labeled app.kubernetes.io/component=ai-agent or remmap.com/ai-workload=true. Those Pods must not set hostNetwork to true, and they must declare egress isolation with the annotation remmap.com/imds-blocked=true or the label remmap.com/egress-isolated=true, which records that a NetworkPolicy or node-level control blocks egress to the instance metadata service. Pair this policy with a NetworkPolicy that denies egress to 169.254.169.254/32 for the labeled Pods."
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+  - name: ai-agent-no-host-network
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+    validate:
+      message: AI agent workloads must not use hostNetwork, because it exposes the node network and the instance metadata service directly.
+      deny:
+        conditions:
+          all:
+          - key: '{{ (to_string(request.object.metadata.labels."app.kubernetes.io/component" || '''') == ''ai-agent'') || (to_string(request.object.metadata.labels."remmap.com/ai-workload" || '''') == ''true'') }}'
+            operator: Equals
+            value: true
+          - key: '{{ request.object.spec.hostNetwork || `false` }}'
+            operator: Equals
+            value: true
+  - name: ai-agent-imds-egress-isolation
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+    validate:
+      message: AI agent workloads must declare instance metadata isolation. Set the annotation remmap.com/imds-blocked=true or the label remmap.com/egress-isolated=true, and enforce it with a NetworkPolicy that blocks egress to 169.254.169.254.
+      deny:
+        conditions:
+          all:
+          - key: '{{ (to_string(request.object.metadata.labels."app.kubernetes.io/component" || '''') == ''ai-agent'') || (to_string(request.object.metadata.labels."remmap.com/ai-workload" || '''') == ''true'') }}'
+            operator: Equals
+            value: true
+          - key: '{{ to_string(request.object.metadata.annotations."remmap.com/imds-blocked" || '''') }}'
+            operator: NotEquals
+            value: "true"
+          - key: '{{ to_string(request.object.metadata.labels."remmap.com/egress-isolated" || '''') }}'
+            operator: NotEquals
+            value: "true"

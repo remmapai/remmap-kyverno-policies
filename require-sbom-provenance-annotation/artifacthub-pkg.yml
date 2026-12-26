@@ -1,0 +1,45 @@
+version: 0.2.0
+name: require-sbom-provenance-annotation
+displayName: Require SBOM Provenance Annotation
+createdAt: '2026-12-26T03:30:00Z'
+description: Requires production workloads to carry an SBOM reference or source provenance annotation.
+license: MIT
+homeURL: https://remmap.com
+category: security
+keywords:
+- kyverno
+- kubernetes
+- kubernetes-security
+- pod-security
+- policy-as-code
+- security
+links:
+- name: Source
+  url: https://github.com/remmapai/remmap-kyverno-policies/tree/main/require-sbom-provenance-annotation
+- name: Tests
+  url: https://github.com/remmapai/remmap-kyverno-policies/tree/main/tests/require-sbom-provenance-annotation
+- name: RemMap tools
+  url: https://remmap.com/tools
+maintainers:
+- name: RemMap
+  email: contact@remmap.com
+provider:
+  name: RemMap
+install: '```shell
+
+
+  kubectl apply -f https://raw.githubusercontent.com/remmapai/remmap-kyverno-policies/v0.2.0/require-sbom-provenance-annotation/require-sbom-provenance-annotation.yaml
+
+  ```
+
+
+
+  The policy ships in Audit mode. To enforce it, set spec.validationFailureAction to Enforce.'
+changes:
+- kind: added
+  description: Initial release of the Require SBOM Provenance Annotation policy.
+annotations:
+  kyverno/category: Supply Chain Security
+  kyverno/kubernetesVersion: 1.25-1.33
+  kyverno/subject: Pod
+  kyverno/version: 1.6.0

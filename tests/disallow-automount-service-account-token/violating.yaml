@@ -1,0 +1,94 @@
+# Resources that disallow-automount-service-account-token must reject (expected result: fail).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-unset
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-explicit-true
+  namespace: apps
+spec:
+  automountServiceAccountToken: true
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-opt-in-false-label
+  namespace: apps
+  labels:
+    remmap.com/kube-api-access: "false"
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app:1.4.2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-deploy-unset
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: bad-deploy-unset
+  template:
+    metadata:
+      labels:
+        app: bad-deploy-unset
+    spec:
+      containers:
+      - name: app
+        image: registry.example.com/remmap/app:1.4.2
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: bad-sts-true
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: bad-sts-true
+  template:
+    metadata:
+      labels:
+        app: bad-sts-true
+    spec:
+      automountServiceAccountToken: true
+      containers:
+      - name: app
+        image: registry.example.com/remmap/app:1.4.2
+
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bad-cronjob-unset
+  namespace: apps
+spec:
+  schedule: 0 3 * * *
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: bad-cronjob-unset
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: app
+            image: registry.example.com/remmap/app:1.4.2

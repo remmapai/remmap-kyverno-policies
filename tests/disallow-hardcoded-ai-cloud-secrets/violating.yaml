@@ -1,0 +1,238 @@
+# Resources that disallow-hardcoded-ai-cloud-secrets must reject (expected result: fail).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-openai-literal
+  namespace: apps
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: OPENAI_API_KEY
+      value: "placeholder-literal-value"
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-anthropic-literal
+  namespace: apps
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: ANTHROPIC_API_KEY
+      value: "placeholder-literal-value"
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-xai-literal
+  namespace: apps
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: XAI_API_KEY
+      value: "placeholder-literal-value"
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-aws-secret-literal
+  namespace: apps
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: AWS_SECRET_ACCESS_KEY
+      value: "placeholder-literal-value"
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-suffix-token-literal
+  namespace: apps
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: SERVICE_TOKEN
+      value: "placeholder-literal-value"
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-configmap-ref
+  namespace: apps
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: OPENAI_API_KEY
+      valueFrom:
+        configMapKeyRef:
+          name: app-config
+          key: openai_api_key
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-sk-prefix
+  namespace: apps
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: PROVIDER_CREDENTIAL
+      value: "sk-example-not-a-real-key"
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-akia-prefix
+  namespace: apps
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: CLOUD_ID
+      value: "AKIAEXAMPLEEXAMPLE12"
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-ghp-prefix
+  namespace: apps
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: SCM_CREDENTIAL
+      value: "ghp_examplenotarealtoken"
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-xai-prefix
+  namespace: apps
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: MODEL_CREDENTIAL
+      value: "xai-example-not-a-real-key"
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-aiza-prefix
+  namespace: apps
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: MAPS_CREDENTIAL
+      value: "AIzaExampleNotARealKey"
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-init-literal
+  namespace: apps
+spec:
+  initContainers:
+  - name: setup
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: ANTHROPIC_API_KEY
+      value: "placeholder-literal-value"
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: OPENAI_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: app-secrets
+          key: openai_api_key
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-ephemeral-prefix
+  namespace: apps
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+  ephemeralContainers:
+  - name: debug
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: DEBUG_CREDENTIAL
+      value: "ghp_examplenotarealtoken"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-deploy-literal
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: bad-deploy-literal
+  template:
+    metadata:
+      labels:
+        app: bad-deploy-literal
+    spec:
+      containers:
+      - name: agent
+        image: registry.example.com/remmap/agent:1.4.2
+        env:
+        - name: OPENAI_API_KEY
+          value: "placeholder-literal-value"
+
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bad-cronjob-prefix
+  namespace: apps
+spec:
+  schedule: 0 3 * * *
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: agent
+            image: registry.example.com/remmap/agent:1.4.2
+            env:
+            - name: CLOUD_ID
+              value: "AKIAEXAMPLEEXAMPLE12"

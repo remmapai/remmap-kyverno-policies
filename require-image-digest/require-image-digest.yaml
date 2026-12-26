@@ -1,0 +1,31 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-image-digest
+  annotations:
+    policies.kyverno.io/title: Require Image Digests
+    policies.kyverno.io/category: Supply Chain Security
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/subject: Pod
+    policies.kyverno.io/minversion: 1.6.0
+    policies.kyverno.io/description: "Tags are mutable, so an image pulled today by tag can differ from the image that was reviewed and scanned. This policy requires every container, init container, and ephemeral container image to be pinned by an immutable sha256 digest (name@sha256:... or name:tag@sha256:...). A reference that carries a digest is accepted even when it also carries a tag, because the digest decides which content is pulled."
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+  - name: require-sha256-digest
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+    validate:
+      message: Images must be pinned by digest. Use an immutable reference of the form name@sha256:<64 hex characters> for every container, init container, and ephemeral container.
+      foreach:
+      - list: request.object.spec.[initContainers, containers, ephemeralContainers][]
+        deny:
+          conditions:
+            any:
+            - key: '{{ regex_match(''^.+@sha256:[a-f0-9]{64}$'', element.image) }}'
+              operator: Equals
+              value: false

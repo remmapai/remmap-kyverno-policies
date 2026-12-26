@@ -20,7 +20,7 @@ A writable root filesystem lets an attacker modify binaries or drop tools inside
 ## Install
 
 ```shell
-kubectl apply -f https://raw.githubusercontent.com/remmapai/remmap-kyverno-policies/v0.1.0/require-readonly-rootfs/require-readonly-rootfs.yaml
+kubectl apply -f https://raw.githubusercontent.com/remmapai/remmap-kyverno-policies/v0.2.0/require-readonly-rootfs/require-readonly-rootfs.yaml
 ```
 
 The policy is installed in Audit mode, so violations are reported in PolicyReports without blocking admission. To block violating workloads, change `spec.validationFailureAction` to `Enforce` before applying, or patch it afterwards:

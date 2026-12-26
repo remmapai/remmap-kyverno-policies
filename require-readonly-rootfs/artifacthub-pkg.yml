@@ -1,4 +1,4 @@
-version: 0.1.0
+version: 0.2.0
 name: require-readonly-rootfs
 displayName: Require Read-Only Root Filesystem
 createdAt: '2026-12-25T23:30:00Z'
@@ -28,7 +28,7 @@ provider:
   name: RemMap
 install: '```shell
 
-  kubectl apply -f https://raw.githubusercontent.com/remmapai/remmap-kyverno-policies/v0.1.0/require-readonly-rootfs/require-readonly-rootfs.yaml
+  kubectl apply -f https://raw.githubusercontent.com/remmapai/remmap-kyverno-policies/v0.2.0/require-readonly-rootfs/require-readonly-rootfs.yaml
 
   ```
 
@@ -37,6 +37,8 @@ install: '```shell
 changes:
 - kind: added
   description: Initial release of the Require Read-Only Root Filesystem policy.
+- kind: changed
+  description: Released as part of policy pack v0.2.0. No change to this policy.
 annotations:
   kyverno/category: Best Practices
   kyverno/kubernetesVersion: 1.25-1.33

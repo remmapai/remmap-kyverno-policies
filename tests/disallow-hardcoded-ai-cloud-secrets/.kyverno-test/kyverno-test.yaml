@@ -1,0 +1,103 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: disallow-hardcoded-ai-cloud-secrets
+policies:
+- ../../../disallow-hardcoded-ai-cloud-secrets/disallow-hardcoded-ai-cloud-secrets.yaml
+resources:
+- resource.yaml
+results:
+- policy: disallow-hardcoded-ai-cloud-secrets
+  rule: autogen-cronjob-credential-shaped-env-values
+  kind: CronJob
+  resources:
+  - bad-cronjob-prefix
+  result: fail
+- policy: disallow-hardcoded-ai-cloud-secrets
+  rule: autogen-sensitive-env-from-secret
+  kind: Deployment
+  resources:
+  - bad-deploy-literal
+  result: fail
+- policy: disallow-hardcoded-ai-cloud-secrets
+  rule: credential-shaped-env-values
+  kind: Pod
+  resources:
+  - bad-aiza-prefix
+  - bad-akia-prefix
+  - bad-ephemeral-prefix
+  - bad-ghp-prefix
+  - bad-sk-prefix
+  - bad-xai-prefix
+  result: fail
+- policy: disallow-hardcoded-ai-cloud-secrets
+  rule: sensitive-env-from-secret
+  kind: Pod
+  resources:
+  - bad-anthropic-literal
+  - bad-aws-secret-literal
+  - bad-configmap-ref
+  - bad-init-literal
+  - bad-openai-literal
+  - bad-suffix-token-literal
+  - bad-xai-literal
+  result: fail
+- policy: disallow-hardcoded-ai-cloud-secrets
+  rule: autogen-cronjob-credential-shaped-env-values
+  kind: CronJob
+  resources:
+  - good-cronjob-secret-ref
+  result: pass
+- policy: disallow-hardcoded-ai-cloud-secrets
+  rule: autogen-cronjob-sensitive-env-from-secret
+  kind: CronJob
+  resources:
+  - bad-cronjob-prefix
+  - good-cronjob-secret-ref
+  result: pass
+- policy: disallow-hardcoded-ai-cloud-secrets
+  rule: autogen-credential-shaped-env-values
+  kind: Deployment
+  resources:
+  - bad-deploy-literal
+  - good-deploy-secret-ref
+  result: pass
+- policy: disallow-hardcoded-ai-cloud-secrets
+  rule: autogen-sensitive-env-from-secret
+  kind: Deployment
+  resources:
+  - good-deploy-secret-ref
+  result: pass
+- policy: disallow-hardcoded-ai-cloud-secrets
+  rule: credential-shaped-env-values
+  kind: Pod
+  resources:
+  - bad-anthropic-literal
+  - bad-aws-secret-literal
+  - bad-configmap-ref
+  - bad-init-literal
+  - bad-openai-literal
+  - bad-suffix-token-literal
+  - bad-xai-literal
+  - good-init-secret-ref
+  - good-no-env
+  - good-plain-env
+  - good-secret-ref
+  - good-variable-reference
+  result: pass
+- policy: disallow-hardcoded-ai-cloud-secrets
+  rule: sensitive-env-from-secret
+  kind: Pod
+  resources:
+  - bad-aiza-prefix
+  - bad-akia-prefix
+  - bad-ephemeral-prefix
+  - bad-ghp-prefix
+  - bad-sk-prefix
+  - bad-xai-prefix
+  - good-init-secret-ref
+  - good-no-env
+  - good-plain-env
+  - good-secret-ref
+  - good-variable-reference
+  result: pass

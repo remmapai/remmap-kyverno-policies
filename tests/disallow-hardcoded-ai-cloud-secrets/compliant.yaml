@@ -1,0 +1,149 @@
+# Resources that disallow-hardcoded-ai-cloud-secrets must allow (expected result: pass).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-secret-ref
+  namespace: apps
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: OPENAI_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: app-secrets
+          key: openai_api_key
+    - name: ANTHROPIC_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: app-secrets
+          key: anthropic_api_key
+    - name: XAI_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: app-secrets
+          key: xai_api_key
+    - name: AWS_SECRET_ACCESS_KEY
+      valueFrom:
+        secretKeyRef:
+          name: app-secrets
+          key: aws_secret_access_key
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-plain-env
+  namespace: apps
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: LOG_LEVEL
+      value: "info"
+    - name: MODEL_NAME
+      value: "example-model"
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-no-env
+  namespace: apps
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: LOG_LEVEL
+      value: info
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-variable-reference
+  namespace: apps
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: OPENAI_API_KEY
+      value: "$(SHARED_OPENAI_API_KEY)"
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-init-secret-ref
+  namespace: apps
+spec:
+  initContainers:
+  - name: setup
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: ANTHROPIC_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: app-secrets
+          key: anthropic_api_key
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+    env:
+    - name: OPENAI_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: app-secrets
+          key: openai_api_key
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: good-deploy-secret-ref
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: good-deploy-secret-ref
+  template:
+    metadata:
+      labels:
+        app: good-deploy-secret-ref
+    spec:
+      containers:
+      - name: agent
+        image: registry.example.com/remmap/agent:1.4.2
+        env:
+        - name: XAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: app-secrets
+              key: xai_api_key
+
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: good-cronjob-secret-ref
+  namespace: apps
+spec:
+  schedule: 0 3 * * *
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: agent
+            image: registry.example.com/remmap/agent:1.4.2
+            env:
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: aws_secret_access_key

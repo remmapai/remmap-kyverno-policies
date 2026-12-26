@@ -1,0 +1,45 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-cluster-admin-binding
+policies:
+- ../../../restrict-cluster-admin-binding/restrict-cluster-admin-binding.yaml
+resources:
+- resource.yaml
+results:
+- policy: restrict-cluster-admin-binding
+  rule: restrict-cluster-admin-binding
+  kind: ClusterRoleBinding
+  resources:
+  - bad-default-sa
+  - bad-group-admin
+  - bad-mixed-subjects
+  - bad-sa-admin
+  - bad-user-admin
+  result: fail
+- policy: restrict-cluster-admin-binding
+  rule: restrict-cluster-admin-binding
+  kind: RoleBinding
+  resources:
+  - bad-rolebinding-admin
+  - bad-rolebinding-sa
+  result: fail
+- policy: restrict-cluster-admin-binding
+  rule: restrict-cluster-admin-binding
+  kind: ClusterRoleBinding
+  resources:
+  - good-kube-system-sa
+  - good-sa-edit
+  - good-system-masters
+  - good-system-user
+  - good-user-view
+  - system:controller-admin
+  result: pass
+- policy: restrict-cluster-admin-binding
+  rule: restrict-cluster-admin-binding
+  kind: RoleBinding
+  resources:
+  - good-rolebinding-edit
+  - good-rolebinding-role-named-admin
+  - good-rolebinding-system
+  result: pass

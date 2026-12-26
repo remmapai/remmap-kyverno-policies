@@ -20,7 +20,7 @@ Seccomp limits the system calls a container can make. The Pod Security Standards
 ## Install
 
 ```shell
-kubectl apply -f https://raw.githubusercontent.com/remmapai/remmap-kyverno-policies/v0.1.0/restrict-seccomp-profile/restrict-seccomp-profile.yaml
+kubectl apply -f https://raw.githubusercontent.com/remmapai/remmap-kyverno-policies/v0.2.0/restrict-seccomp-profile/restrict-seccomp-profile.yaml
 ```
 
 The policy is installed in Audit mode, so violations are reported in PolicyReports without blocking admission. To block violating workloads, change `spec.validationFailureAction` to `Enforce` before applying, or patch it afterwards:

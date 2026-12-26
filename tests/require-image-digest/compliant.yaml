@@ -1,0 +1,99 @@
+# Resources that require-image-digest must allow (expected result: pass).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-digest
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: nginx@sha256:0b1e2f3a4b5c6d7e8f90112233445566778899aabbccddeeff00112233445566
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-tag-and-digest
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: nginx:1.27.3@sha256:0b1e2f3a4b5c6d7e8f90112233445566778899aabbccddeeff00112233445566
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-registry-port-digest
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: localhost:5000/app@sha256:0b1e2f3a4b5c6d7e8f90112233445566778899aabbccddeeff00112233445566
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-init-digest
+  namespace: apps
+spec:
+  initContainers:
+  - name: setup
+    image: busybox@sha256:0b1e2f3a4b5c6d7e8f90112233445566778899aabbccddeeff00112233445566
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app@sha256:0b1e2f3a4b5c6d7e8f90112233445566778899aabbccddeeff00112233445566
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-ephemeral-digest
+  namespace: apps
+spec:
+  containers:
+  - name: app
+    image: registry.example.com/remmap/app@sha256:0b1e2f3a4b5c6d7e8f90112233445566778899aabbccddeeff00112233445566
+  ephemeralContainers:
+  - name: debug
+    image: busybox@sha256:0b1e2f3a4b5c6d7e8f90112233445566778899aabbccddeeff00112233445566
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: good-deploy
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: good-deploy
+  template:
+    metadata:
+      labels:
+        app: good-deploy
+    spec:
+      containers:
+      - name: app
+        image: registry.example.com/remmap/app@sha256:0b1e2f3a4b5c6d7e8f90112233445566778899aabbccddeeff00112233445566
+
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: good-cronjob
+  namespace: apps
+spec:
+  schedule: 0 3 * * *
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: good-cronjob
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: app
+            image: registry.example.com/remmap/job@sha256:0b1e2f3a4b5c6d7e8f90112233445566778899aabbccddeeff00112233445566

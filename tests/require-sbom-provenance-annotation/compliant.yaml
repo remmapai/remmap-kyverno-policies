@@ -1,0 +1,114 @@
+# Resources that require-sbom-provenance-annotation must allow (expected result: pass).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-prod-sbom
+  namespace: apps
+  labels:
+    remmap.com/environment: "production"
+  annotations:
+    remmap.com/sbom-ref: "oci://registry.example.com/remmap/agent-sbom@sha256:0b1e2f3a4b5c6d7e8f90112233445566778899aabbccddeeff00112233445566"
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-prod-source
+  namespace: apps
+  labels:
+    environment: "production"
+  annotations:
+    org.opencontainers.image.source: "https://github.com/remmapai/remmap-kyverno-policies"
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-prod-both
+  namespace: apps
+  labels:
+    remmap.com/environment: "production"
+  annotations:
+    remmap.com/sbom-ref: "oci://registry.example.com/remmap/agent-sbom@sha256:0b1e2f3a4b5c6d7e8f90112233445566778899aabbccddeeff00112233445566"
+    org.opencontainers.image.source: "https://github.com/remmapai/remmap-kyverno-policies"
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-nonprod-no-provenance
+  namespace: apps
+  labels:
+    remmap.com/environment: "staging"
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-unlabeled
+  namespace: apps
+spec:
+  containers:
+  - name: agent
+    image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: good-deploy-prod-sbom
+  namespace: apps
+spec:
+  selector:
+    matchLabels:
+      app: good-deploy-prod-sbom
+  template:
+    metadata:
+      labels:
+        app: good-deploy-prod-sbom
+        remmap.com/environment: "production"
+      annotations:
+        remmap.com/sbom-ref: "oci://registry.example.com/remmap/agent-sbom@sha256:0b1e2f3a4b5c6d7e8f90112233445566778899aabbccddeeff00112233445566"
+    spec:
+      containers:
+      - name: agent
+        image: registry.example.com/remmap/agent:1.4.2
+
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: good-cronjob-prod-source
+  namespace: apps
+spec:
+  schedule: 0 3 * * *
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: good-cronjob-prod-source
+            remmap.com/environment: "production"
+          annotations:
+            org.opencontainers.image.source: "https://github.com/remmapai/remmap-kyverno-policies"
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: agent
+            image: registry.example.com/remmap/agent:1.4.2

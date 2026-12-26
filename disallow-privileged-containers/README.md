@@ -20,7 +20,7 @@ Privileged containers disable most container isolation and effectively grant hos
 ## Install
 
 ```shell
-kubectl apply -f https://raw.githubusercontent.com/remmapai/remmap-kyverno-policies/v0.1.0/disallow-privileged-containers/disallow-privileged-containers.yaml
+kubectl apply -f https://raw.githubusercontent.com/remmapai/remmap-kyverno-policies/v0.2.0/disallow-privileged-containers/disallow-privileged-containers.yaml
 ```
 
 The policy is installed in Audit mode, so violations are reported in PolicyReports without blocking admission. To block violating workloads, change `spec.validationFailureAction` to `Enforce` before applying, or patch it afterwards:

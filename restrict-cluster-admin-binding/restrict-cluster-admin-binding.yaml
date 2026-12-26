@@ -1,0 +1,40 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: restrict-cluster-admin-binding
+  annotations:
+    policies.kyverno.io/title: Restrict cluster-admin Bindings
+    policies.kyverno.io/category: RBAC Security
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/subject: ClusterRoleBinding, RoleBinding
+    policies.kyverno.io/minversion: 1.6.0
+    policies.kyverno.io/description: "Binding the cluster-admin ClusterRole grants unrestricted control of the cluster. This policy rejects ClusterRoleBinding and RoleBinding objects that reference cluster-admin when any subject is not a system identity. Subjects whose name starts with system: (such as the system:masters group and system:kube-* users) and ServiceAccounts in the kube-system namespace are treated as system identities. A RoleBinding that references cluster-admin grants cluster-admin rights inside its namespace, so it is checked the same way. Bindings whose own name starts with system: are excluded because they are managed by Kubernetes."
+    pod-policies.kyverno.io/autogen-controllers: none
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+  - name: restrict-cluster-admin-binding
+    match:
+      any:
+      - resources:
+          kinds:
+          - ClusterRoleBinding
+          - RoleBinding
+    validate:
+      message: cluster-admin may only be bound to system subjects (names starting with system:, or ServiceAccounts in kube-system). Grant a least-privilege role instead.
+      deny:
+        conditions:
+          all:
+          - key: '{{ starts_with(request.object.metadata.name, ''system:'') }}'
+            operator: Equals
+            value: false
+          - key: '{{ request.object.roleRef.name }}'
+            operator: Equals
+            value: cluster-admin
+          - key: '{{ request.object.roleRef.kind }}'
+            operator: Equals
+            value: ClusterRole
+          - key: '{{ length(request.object.subjects[?!starts_with(name, ''system:'') && !(kind == ''ServiceAccount'' && namespace == ''kube-system'')][]) }}'
+            operator: GreaterThan
+            value: 0

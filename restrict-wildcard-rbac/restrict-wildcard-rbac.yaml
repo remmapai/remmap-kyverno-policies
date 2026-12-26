@@ -1,0 +1,37 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: restrict-wildcard-rbac
+  annotations:
+    policies.kyverno.io/title: Restrict Wildcard RBAC Rules
+    policies.kyverno.io/category: RBAC Security
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/subject: ClusterRole, Role
+    policies.kyverno.io/minversion: 1.6.0
+    policies.kyverno.io/description: "RBAC rules that combine wildcards grant far more access than most workloads need, and broad read access to Secrets exposes credentials, including AI provider and cloud keys stored in the cluster. This policy rejects ClusterRole and Role objects that contain a rule granting wildcard verbs on wildcard resources, wildcard verbs on Secrets, or read verbs (get, list, watch, or wildcard) on wildcard resources, which includes reading every Secret. Roles in the kube-system namespace and roles whose name starts with system: are excluded because Kubernetes and its controllers ship built-in roles of this shape."
+    pod-policies.kyverno.io/autogen-controllers: none
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+  - name: restrict-wildcard-rbac
+    match:
+      any:
+      - resources:
+          kinds:
+          - ClusterRole
+          - Role
+    validate:
+      message: RBAC rules must not grant wildcard verbs on all resources or on Secrets, and must not grant read access to all resources. List the specific verbs and resources the subject needs.
+      deny:
+        conditions:
+          all:
+          - key: '{{ starts_with(request.object.metadata.name, ''system:'') }}'
+            operator: Equals
+            value: false
+          - key: '{{ request.object.metadata.namespace == ''kube-system'' }}'
+            operator: Equals
+            value: false
+          - key: '{{ length((request.object.rules || `[]`)[?(contains(verbs || `[]`, ''*'') && contains(resources || `[]`, ''*'')) || (contains(verbs || `[]`, ''*'') && contains(resources || `[]`, ''secrets'')) || (contains(resources || `[]`, ''*'') && (contains(verbs || `[]`, ''*'') || contains(verbs || `[]`, ''get'') || contains(verbs || `[]`, ''list'') || contains(verbs || `[]`, ''watch'')))][]) }}'
+            operator: GreaterThan
+            value: 0

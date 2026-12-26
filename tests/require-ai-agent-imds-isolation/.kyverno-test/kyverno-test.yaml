@@ -1,0 +1,106 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: require-ai-agent-imds-isolation
+policies:
+- ../../../require-ai-agent-imds-isolation/require-ai-agent-imds-isolation.yaml
+resources:
+- resource.yaml
+results:
+- policy: require-ai-agent-imds-isolation
+  rule: autogen-cronjob-ai-agent-imds-egress-isolation
+  kind: CronJob
+  resources:
+  - bad-cronjob-agent
+  result: fail
+- policy: require-ai-agent-imds-isolation
+  rule: autogen-ai-agent-imds-egress-isolation
+  kind: Deployment
+  resources:
+  - bad-deploy-agent
+  result: fail
+- policy: require-ai-agent-imds-isolation
+  rule: autogen-ai-agent-no-host-network
+  kind: Deployment
+  resources:
+  - bad-deploy-agent-host-network
+  result: fail
+- policy: require-ai-agent-imds-isolation
+  rule: ai-agent-imds-egress-isolation
+  kind: Pod
+  resources:
+  - bad-agent-host-network-label-isolated
+  - bad-agent-imds-false
+  - bad-agent-no-isolation
+  - bad-ai-workload-no-isolation
+  result: fail
+- policy: require-ai-agent-imds-isolation
+  rule: ai-agent-no-host-network
+  kind: Pod
+  resources:
+  - bad-agent-host-network
+  - bad-agent-host-network-label-isolated
+  result: fail
+- policy: require-ai-agent-imds-isolation
+  rule: autogen-cronjob-ai-agent-imds-egress-isolation
+  kind: CronJob
+  resources:
+  - good-cronjob-agent
+  result: pass
+- policy: require-ai-agent-imds-isolation
+  rule: autogen-cronjob-ai-agent-no-host-network
+  kind: CronJob
+  resources:
+  - bad-cronjob-agent
+  - good-cronjob-agent
+  result: pass
+- policy: require-ai-agent-imds-isolation
+  rule: autogen-ai-agent-imds-egress-isolation
+  kind: Deployment
+  resources:
+  - bad-deploy-agent-host-network
+  - good-deploy-agent
+  result: pass
+- policy: require-ai-agent-imds-isolation
+  rule: autogen-ai-agent-no-host-network
+  kind: Deployment
+  resources:
+  - bad-deploy-agent
+  - good-deploy-agent
+  result: pass
+- policy: require-ai-agent-imds-isolation
+  rule: ai-agent-imds-egress-isolation
+  kind: Pod
+  resources:
+  - bad-agent-host-network
+  - good-agent-annotation
+  - good-agent-egress-label
+  - good-agent-host-network-false
+  - good-not-agent
+  - good-not-agent-host-network
+  result: pass
+- policy: require-ai-agent-imds-isolation
+  rule: ai-agent-no-host-network
+  kind: Pod
+  resources:
+  - bad-agent-imds-false
+  - bad-agent-no-isolation
+  - bad-ai-workload-no-isolation
+  - good-agent-annotation
+  - good-agent-egress-label
+  - good-agent-host-network-false
+  - good-not-agent
+  - good-not-agent-host-network
+  result: pass
+- policy: require-ai-agent-imds-isolation
+  rule: autogen-ai-agent-imds-egress-isolation
+  kind: StatefulSet
+  resources:
+  - good-sts-agent
+  result: pass
+- policy: require-ai-agent-imds-isolation
+  rule: autogen-ai-agent-no-host-network
+  kind: StatefulSet
+  resources:
+  - good-sts-agent
+  result: pass
