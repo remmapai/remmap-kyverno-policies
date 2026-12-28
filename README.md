@@ -105,3 +105,7 @@ The repository follows the [Artifact Hub Kyverno policies repository format](htt
 ## License
 
 MIT. Copyright (c) 2026 RemMap. See [LICENSE](LICENSE).
+
+## Related flagship remmap checks
+
+The flagship [remmap](https://github.com/remmapai/remmap) CLI (v0.14.0, 864 built-in rules across 9 modules) audits Kubernetes and infrastructure manifests before deployment with `remmap k8s`, `remmap infra`, and `remmap scan`, and can export findings as SARIF, OCSF, ECS, CEF, or LEEF. Use it in CI alongside these admission policies.
