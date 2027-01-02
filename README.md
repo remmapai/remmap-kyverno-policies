@@ -108,4 +108,4 @@ MIT. Copyright (c) 2026 RemMap. See [LICENSE](LICENSE).
 
 ## Related flagship remmap checks
 
-The flagship [remmap](https://github.com/remmapai/remmap) CLI (v0.25.0, 909 built-in rules across 11 modules, including AI optimization and Deterministic Workload Offloading, plus live rulepacks via `remmap rules sync`) audits Kubernetes and infrastructure manifests before deployment with `remmap k8s`, `remmap infra`, and `remmap scan`, and can export findings as SARIF, OCSF, ECS, CEF, or LEEF. Use it in CI alongside these admission policies.
+The flagship [remmap](https://github.com/remmapai/remmap) CLI (v0.28.4, 942 built-in rules across 11 modules, including AI optimization and Deterministic Workload Offloading, plus live rulepacks via `remmap rules sync`) audits Kubernetes and infrastructure manifests before deployment with `remmap k8s`, `remmap infra`, and `remmap scan`, and can export findings as SARIF, OCSF, ECS, CEF, or LEEF. Use it in CI alongside these admission policies.
